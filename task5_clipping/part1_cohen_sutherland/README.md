@@ -8,8 +8,11 @@
 ## How to Run & Test
 From the repository root (`Group-7-Computer-GRaphic/`):
 ```bash
+python -m pip install -r task5_clipping/requirements.txt
 python task5_clipping/part1_cohen_sutherland/test_part1.py
 ```
+
+The standalone canvas module also uses NumPy and Pillow to store and save images.
 
 Expected result:
 - Prints region codes (`0001`, `1010`, `0101`, `1001`) and clipping steps for the PDF test segments.
