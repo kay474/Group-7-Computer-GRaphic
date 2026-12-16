@@ -33,7 +33,7 @@ Our program can:
 |---|---|
 | Canvas | Creates the image, colours one pixel, and remembers every colour |
 | Edge table | Stores notes about every edge of the polygon |
-| Active edge table | Keeps only the edges that are on the current row |
+| Active edges | Selects only the edges that are on the current row |
 | Fill rules | Decide which parts of a row are inside |
 | Patterns | Decide which inside pixels are coloured |
 | Seed fill | Fills a bordered area, one run at a time |
@@ -47,16 +47,21 @@ Pillow doesn't draw or fill anything for us. Our own code chooses every pixel.
 
 ## 4. The canvas
 
-`canvas.py` has two important functions:
+The canvas is the image we draw on. It is 400 pixels wide and 400 pixels high. Each method has its own canvas file:
+
+| File | Used by | What it can do |
+|---|---|---|
+| `canvas_scan_fill.py` | Scan-line fill | Colour a pixel |
+| `canvas_seed_fill.py` | Seed fill | Colour a pixel and read its colour |
 
 ```python
 set_pixel(x, y, color)     # colour one pixel
-get_pixel(x, y)            # ask which colour a pixel has
+get_pixel(x, y)            # ask which colour a pixel has (seed fill only)
 ```
 
 **Direction of y.** In our course, y increases upwards. In Pillow, rows are counted from the top. So `set_pixel` converts the row: `H - 1 - y`.
 
-**Remembering colours.** The seed fill must read pixels, but the library may be used only to create an image, set a pixel and save it. So we keep our own list of colours, called `pixels`. `set_pixel` writes in the list and in the image, and `get_pixel` reads from the list.
+**Remembering colours.** The scan-line fill calculates where to colour, so it never reads a pixel. The seed fill must look for the border, so it reads pixels all the time. The library may be used only to create an image, set a pixel and save it, so we keep our own list of colours, called `pixels`. `set_pixel` writes in the list and in the image, and `get_pixel` reads from the list.
 
 ## 5. The scan-line fill
 
@@ -97,15 +102,16 @@ On row 3 we are two rows above the start, so x = 2 + 2 × 2 = **6**.
 - If an edge goes down, we store the direction -1 and swap its ends, so that every edge starts from the bottom.
 - Horizontal edges are left out. They don't cross a row, and their move would need a division by zero.
 
-### 5.3 The active edge table
+### 5.3 The active edges
 
-Most edges aren't on every row. The active edge table keeps only those that are. On each row we:
+Most edges aren't on every row. On each row we use only the **active edges**, which are the edges that cross that row. For each row we:
 
-1. Remove the edges that stop on this row.
-2. Add the edges that start on this row.
+1. Go through the edge table and select the active edges, with the test `start row <= row < stop row`.
+2. Calculate the x of each active edge: `x = first x + (row - start row) * move`.
 3. Sort the crossings from left to right.
 4. Colour the inside parts.
-5. Add `move` to the x of each active edge, ready for the next row.
+
+We select the active edges again on each row. We don't keep them in a separate table from one row to the next.
 
 **Example:** the polygon (4, 0), (9, 0), (9, 6), (4, 6), (1, 3).
 
@@ -198,22 +204,22 @@ We keep the seeds in a list and repeat these steps until the list is empty:
 task3_polygon_filling/
 ├── README.md
 ├── code/
-│   ├── canvas.py
-│   ├── lines.py
-│   ├── fill.py
-│   ├── seed.py
-│   └── test_task3.py
+│   ├── canvas_scan_fill.py
+│   ├── scan_fill.py
+│   ├── canvas_seed_fill.py
+│   ├── seed_fill.py
+│   └── seed.py
 ├── diagrams/          (the pictures that explain the methods)
 └── results/           (the images made by the program)
 ```
 
 | File | Purpose |
 |---|---|
-| `canvas.py` | The image, `set_pixel`, `get_pixel` and `clear` |
-| `lines.py` | Draws the border for the seed fill |
-| `fill.py` | Edge table, active edge table, fill rules, patterns and the star |
-| `seed.py` | The seed fill |
-| `test_task3.py` | The tests |
+| `canvas_scan_fill.py` | The canvas for the scan-line fill |
+| `scan_fill.py` | Edge table, active edges, fill rules, patterns and the star |
+| `canvas_seed_fill.py` | The canvas for the seed fill, with `get_pixel` |
+| `seed_fill.py` | Draws the border: `draw_line` and `draw_outline` |
+| `seed.py` | The seed fill itself, and the star filled from seeds |
 
 ## 10. How to run the program
 
@@ -223,34 +229,26 @@ Install Pillow:
 python -m pip install pillow
 ```
 
-Go to the code folder and run the files:
+Go to the code folder and run the two programs:
 
 ```
 cd task3_polygon_filling/code
-python fill.py
+python scan_fill.py
 python seed.py
-python test_task3.py
 ```
 
-On Linux, write `python3` in place of `python`. The images are saved in the `results` folder.
+On Linux, write `python3` in place of `python`. The images are saved in the folder where you run the program. The `results` folder contains the images we made.
 
-## 11. Tests
+## 11. Checking the results
 
-| Test | Result |
-|---|---|
-| Even–odd: the centre of the star is empty | PASS |
-| Even–odd: the point of the star is filled | PASS |
-| Non-zero: the centre of the star is filled | PASS |
-| Corner: row 30 is filled from 10 to 90 | PASS |
-| Gap: the middle of the U stays empty | PASS |
-| Checkerboard: every pixel follows the formula | PASS |
-| Hatching: every pixel follows the formula | PASS |
-| Seed fill: both arms of the U are filled | PASS |
-| Seed fill: the gap and the background stay white | PASS |
-| Seed fill: the border stays black | PASS |
-| 40 random polygons, both rules, no wrong pixel | PASS |
+We used the star from the assignment, scaled by 20: (200, 0), (320, 360), (20, 140), (380, 140), (80, 360).
 
-The last test compares our fill with a separate calculation that checks each pixel on its own. Pixels that lie exactly on an edge aren't compared.
+| What should happen | Image | Result |
+|---|---|---|
+| Even–odd: the central pentagon is empty | `star_evenodd.png` | Correct |
+| Non-zero: the central pentagon is filled | `star_nonzero.png` | Correct |
+| Both patterns follow the same rule as the solid fill | the four pattern images | Correct |
+| Seed fill: the colour stays inside the border | `star_seed.png` | Correct |
 
 ## 12. Results
 
@@ -258,16 +256,16 @@ The last test compares our fill with a separate calculation that checks each pix
 
 | | Solid | Checkerboard | Hatching |
 |---|---|---|---|
-| **Even–odd** | ![](results/star_evenodd_solid.png) | ![](results/star_evenodd_checkerboard.png) | ![](results/star_evenodd_hatching.png) |
-| **Non-zero** | ![](results/star_nonzero_solid.png) | ![](results/star_nonzero_checkerboard.png) | ![](results/star_nonzero_hatching.png) |
+| **Even–odd** | ![](results/star_evenodd.png) | ![](results/star_evenodd_checkerboard.png) | ![](results/star_evenodd_hatching.png) |
+| **Non-zero** | ![](results/star_nonzero.png) | ![](results/star_nonzero_checkerboard.png) | ![](results/star_nonzero_hatching.png) |
 
 The star points down because its first corner, (10, 0), is at the bottom and y increases upwards.
 
 ### The seed fill
 
-![The U shape filled from one seed](results/seed_fill.png)
+![The star filled from six seeds](results/star_seed.png)
 
-The seed is (100, 100). The gap between the two arms stays white.
+The lines of the star cross each other and make 6 closed areas: the centre and the 5 points. A seed can't pass through a line, so we use 6 seeds, one for each area.
 
 ## 13. Team contributions
 
