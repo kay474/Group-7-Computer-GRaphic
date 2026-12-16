@@ -107,3 +107,9 @@ class RasterCanvas:
         for row in self.pixels:
             rows.append(" ".join(f"{red} {green} {blue}" for red, green, blue in row))
         return "\n".join(rows) + "\n"
+
+    def to_ppm_bytes(self) -> bytes:
+        """Return binary P6 PPM bytes for fast, cross-version Tkinter PhotoImage loading."""
+        header = f"P6\n{self.width} {self.height}\n255\n".encode("ascii")
+        body = bytes(channel for row in self.pixels for pixel in row for channel in pixel)
+        return header + body

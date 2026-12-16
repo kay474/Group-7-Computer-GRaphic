@@ -9,7 +9,7 @@ PART1 = os.path.abspath(
 )
 sys.path.insert(0, PART1)
 
-from line_point_clipping import cohen_sutherland
+from line_point_clipping import cohen_sutherland, point_clip
 from polygon_viewports import clip_polygon, window_to_viewport
 from raster_canvas import RasterCanvas
 
@@ -85,9 +85,10 @@ class ViewportDemo:
             )
 
         for x, y in POINTS:
-            if xmin <= x <= xmax and ymin <= y <= ymax:
+            clipped_pt = point_clip(x, y, xmin, ymin, xmax, ymax)
+            if clipped_pt is not None:
                 px, py = window_to_viewport(
-                    x, y, xmin, ymin, xmax, ymax, xv0, yv0, xv1, yv1
+                    clipped_pt[0], clipped_pt[1], xmin, ymin, xmax, ymax, xv0, yv0, xv1, yv1
                 )
                 ix, iy = int(round(px)), int(round(py))
                 canvas.draw_filled_circle(ix, iy, 3, GREEN)
@@ -97,8 +98,16 @@ class ViewportDemo:
         canvas.draw_rectangle(*OVERVIEW, BLACK)
         canvas.draw_rectangle(*ZOOM_VIEWPORT, BLACK)
         self.draw_scene(canvas, OVERVIEW, WORLD)
+
+        # Draw zoom-window indicator box inside the Overview viewport
+        zx0, zy0 = window_to_viewport(self.zoom[0], self.zoom[1], *WORLD, *OVERVIEW)
+        zx1, zy1 = window_to_viewport(self.zoom[2], self.zoom[3], *WORLD, *OVERVIEW)
+        canvas.draw_rectangle(
+            int(round(zx0)), int(round(zy0)), int(round(zx1)), int(round(zy1)), GREEN
+        )
+
         self.draw_scene(canvas, ZOOM_VIEWPORT, self.zoom)
-        self.photo = tk.PhotoImage(data=canvas.to_ppm(), format="PPM")
+        self.photo = tk.PhotoImage(data=canvas.to_ppm_bytes(), format="PPM")
         self.display.configure(image=self.photo)
 
 
