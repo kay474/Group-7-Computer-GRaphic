@@ -3,7 +3,7 @@
 **Course:** COME5101 – Computer Graphics Systems  
 **Project:** Building a 2D Graphics Toolkit  
 **Language:** Python 3  
-**Team Members:** Kelsey and James
+**Team Members:** Valeuga Kelsey and Lanso James
 
 ---
 
