@@ -2,7 +2,8 @@
 
 **Course:** COME5101 – Computer Graphics Systems  
 **Task:** 2D Geometric Transformations  
-**Implementation:**Valeuga  Kelsey
+**Implementation:FOPAH PRINCELY and NFORTABU LAWRENCE 
+
 
 ## 1. Introduction
 
