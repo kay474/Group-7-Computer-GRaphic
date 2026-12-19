@@ -1,4 +1,21 @@
+# Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Operating system files
 .DS_Store
+Thumbs.db
+
+# Project-specific excluded document
 /Document planning.docx
