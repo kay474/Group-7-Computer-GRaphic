@@ -7,6 +7,20 @@
 
 ---
 
+## Task 2: Ellipses, Circles & Atom Drawing
+
+**Team Members (Task 2):** Mbuh Blaise and Nuru Mohammed
+
+Implementation of the Midpoint Ellipse Algorithm (two-region), circle drawing as a special case (`rx == ry`), and an atom illustration (three rotated orbital ellipses + filled nucleus). See `Task2_Ellipses_Deliverables/task2_ellipses/` for code, tests, and outputs.
+
+Run:
+```bash
+cd Task2_Ellipses_Deliverables/task2_ellipses
+python3 test_task2.py
+```
+
+---
+
 ## 1. About This Project
 
 Have you ever wondered how a computer draws a straight line on a screen?
